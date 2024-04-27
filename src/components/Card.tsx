@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { ethers } from 'ethers';
+import { paymasterABI } from '../constants/paymasterABI';
+
+const paymasterId = '0x2723A2756ecb99b3B50f239782876fB595728AC0';
+const biconomyPaymasterAddress = '0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789';
+
+const getBalance = async (rpc: string, setBalance: any) => {
+  const provider = new ethers.providers.JsonRpcProvider(rpc);
+
+  const paymasterContract = new ethers.Contract(biconomyPaymasterAddress, paymasterABI, provider);
+
+  let balance = await paymasterContract.getBalance(paymasterId);
+  
+  balance = ethers.utils.formatUnits(balance, 18);
+  
+  setBalance(Number(balance).toFixed(6).toString());
+};
+
+export const Card = ({ index, chain }: any) => {
+  const [balance, setBalance] = useState<any>(0);
+
+  useEffect(() => {
+    getBalance(chain.rpc, setBalance);
+  }, []);
+
+  return (
+    <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4">
+      <div className="border border-neutral-600 rounded p-3 ">
+        <div key={index} className="w-fit flex items-center mx-auto mt-2">
+          <img src={chain.chainUri} alt={chain.name} className="w-7 h-7 mr-2" />
+          <span className="font-semibold text-xl">{chain.name}</span>
+        </div>
+        <p className="my-12 text-center font-semibold text-3xl flex flex-col">
+          {balance} <span className='text-2xl'>{chain.nativeAsset}</span>
+        </p>
+        <div className="flex gap-2 mt-2">
+          <button className="w-full bg-white text-black rounded py-1 font-semibold">
+            Deposit
+          </button>
+          <button className="w-full bg-white text-black rounded py-1font-semibold">
+            Withdraw
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
