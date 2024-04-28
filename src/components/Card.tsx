@@ -31,7 +31,10 @@ export const Card = ({ index, chain }: any) => {
 
   return (
     <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4 ">
-      <div className="bg-[#1e2025] rounded-lg p-3 shadow-lg"  style={{ boxShadow: `0px 8px 15px ${chain.accentColor}33` }}>
+      <div
+        className="bg-[#1e2025] rounded-lg p-3 shadow-lg"
+        style={{ boxShadow: `0px 8px 15px ${chain.accentColor}33` }}
+      >
         <div key={index} className="w-fit flex items-center mx-auto mt-2">
           <img
             src={chain.chainUri}

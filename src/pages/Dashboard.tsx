@@ -3,7 +3,7 @@ import Sidebar from "../components/Sidebar";
 
 const Dashboard = () => {
   return (
-    <div className="flex bg-[#0f1114] text-white ">
+    <div className="flex max-h-screen bg-[#0f1114] text-white ">
       <Sidebar />
       <AllChains />
     </div>
