@@ -25,7 +25,7 @@ const Authenticate = () => {
           {!isAddressEligible && isConnected && (
             <>
               <div className="text-3xl font-semibold tracking-wide text-white text-center ">
-                Please choose correct wallet address.
+                Not a whitelisted address.
               </div>
             </>
           )}

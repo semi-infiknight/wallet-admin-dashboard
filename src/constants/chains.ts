@@ -1,4 +1,6 @@
-const chains = [
+import { ChainType } from "../utils/types";
+
+const chains: ChainType[] = [
   {
     name: "Ethereum Mainnet",
     chainId: 1,
@@ -7,7 +9,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
     explorerUrl: "https://etherscan.io/",
     accentColor: "#828384",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Polygon Mainnet",
@@ -17,7 +19,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
     explorerUrl: "https://polygonscan.com",
     accentColor: "#7342DC",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Arbitrum One Mainnet",
@@ -27,7 +29,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/11841.png",
     explorerUrl: "https://arbiscan.io",
     accentColor: "#25A0EF",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "BSC Mainnet",
@@ -37,7 +39,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
     explorerUrl: "https://bscscan.com",
     accentColor: "#F3BA2F",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Optimism Mainnet",
@@ -47,7 +49,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/11840.png",
     explorerUrl: "https://optimistic.etherscan.io",
     accentColor: "#FE0521",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Avalanche Mainnet",
@@ -57,7 +59,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/5805.png",
     explorerUrl: "https://snowtrace.io",
     accentColor: "#E84141",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Base Mainnet",
@@ -67,7 +69,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/27716.png",
     explorerUrl: "https://basescan.org",
     accentColor: "#0A54FF",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Linea Mainnet",
@@ -77,7 +79,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/27657.png",
     explorerUrl: "https://lineascan.build",
     accentColor: "#000000",
-    isMainnet: true
+    isMainnet: true,
   },
   {
     name: "Ethereum Sepolia",
@@ -87,7 +89,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
     explorerUrl: "https://sepolia.etherscan.io",
     accentColor: "#828384",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Polygon Amoy Testnet",
@@ -97,7 +99,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
     explorerUrl: "https://www.oklink.com/amoy",
     accentColor: "#7342DC",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "BSC Testnet",
@@ -107,7 +109,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
     explorerUrl: "https://testnet.bscscan.com",
     accentColor: "#f3ba2f",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Optimism Sepolia Testnet",
@@ -117,7 +119,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/11840.png",
     explorerUrl: "https://sepolia-optimism.etherscan.io/",
     accentColor: "#FE0521",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Avalanche Testnet",
@@ -127,7 +129,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/5805.png",
     explorerUrl: "https://testnet.avascan.info/blockchain/c",
     accentColor: "#E84141",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Arbitrum Sepolia",
@@ -137,7 +139,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/11841.png",
     explorerUrl: "https://sepolia.arbiscan.io/",
     accentColor: "#25A0EF",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Base Sepolia",
@@ -147,7 +149,7 @@ const chains = [
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/27716.png",
     explorerUrl: "https://sepolia.basescan.org/",
     accentColor: "#0A54FF",
-    isMainnet: false
+    isMainnet: false,
   },
   {
     name: "Blast Sepolia Testnet",
@@ -157,8 +159,8 @@ const chains = [
     chainUri: "https://cms-cdn.avascan.com/cms2/blast.dead36673539.png",
     explorerUrl: "https://testnet.blastscan.io",
     accentColor: "#FAFD2DCC",
-    isMainnet: false
-  }
-]
+    isMainnet: false,
+  },
+];
 
 export default chains;

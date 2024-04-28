@@ -56,7 +56,7 @@ const chains = [
   arbitrumSepolia,
   baseSepolia,
 ] as const;
-const config = defaultWagmiConfig({
+export const config = defaultWagmiConfig({
   chains,
   projectId,
   metadata,

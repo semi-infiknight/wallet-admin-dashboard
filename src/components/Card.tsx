@@ -2,12 +2,15 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { paymasterABI } from "../constants/paymasterABI";
+import DepositModal from "./DepositModal";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
 
 const getBalance = async (rpc: string, setBalance: any) => {
   const provider = new ethers.providers.JsonRpcProvider(rpc);
+
+  
 
   const paymasterContract = new ethers.Contract(
     biconomyPaymasterAddress,
@@ -24,37 +27,54 @@ const getBalance = async (rpc: string, setBalance: any) => {
 
 export const Card = ({ index, chain }: any) => {
   const [balance, setBalance] = useState<any>(0);
+  const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
+
+  const closeDepositModal = () => {
+    setIsDepositModalOpen(false);
+  };
 
   useEffect(() => {
     getBalance(chain.rpc, setBalance);
   }, [chain.rpc]);
 
   return (
-    <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4 ">
-      <div
-        className="bg-[#1e2025] rounded-lg p-3 shadow-lg"
-        style={{ boxShadow: `0px 8px 15px ${chain.accentColor}33` }}
-      >
-        <div key={index} className="w-fit flex items-center mx-auto mt-2">
-          <img
-            src={chain.chainUri}
-            alt={chain.name}
-            className="w-7 h-7 mr-2 rounded-full"
-          />
-          <span className="font-semibold text-xl">{chain.name}</span>
-        </div>
-        <p className="my-12 text-center font-semibold text-3xl flex flex-col">
-          {balance} <span className="text-2xl">{chain.nativeAsset}</span>
-        </p>
-        <div className="flex gap-2 mt-2">
-          <button className="w-full bg-white text-black rounded py-1 font-semibold">
-            Deposit
-          </button>
-          <button className="w-full bg-white text-black rounded py-1 font-semibold">
-            Withdraw
-          </button>
+    <>
+      <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4 ">
+        <div
+          className="bg-[#1e2025] rounded-lg p-3 shadow-lg"
+          style={{ boxShadow: `0px 8px 15px ${chain.accentColor}33` }}
+        >
+          <div key={index} className="w-fit flex items-center mx-auto mt-2">
+            <img
+              src={chain.chainUri}
+              alt={chain.name}
+              className="w-7 h-7 mr-2 rounded-full"
+            />
+            <span className="font-semibold text-xl">{chain.name}</span>
+          </div>
+          <p className="my-12 text-center font-semibold text-3xl flex flex-col">
+            {balance} <span className="text-2xl">{chain.nativeAsset}</span>
+          </p>
+          <div className="flex gap-2 mt-2">
+            <button
+              onClick={() => setIsDepositModalOpen(true)}
+              className="w-full bg-white text-black rounded py-1 font-semibold"
+            >
+              Deposit
+            </button>
+            <button className="w-full bg-white text-black rounded py-1 font-semibold">
+              Withdraw
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+
+      <DepositModal
+        chainDetails={chain}
+        isOpen={isDepositModalOpen}
+        onClose={() => closeDepositModal()}
+        payMasterBalance={balance}
+      />
+    </>
   );
 };
