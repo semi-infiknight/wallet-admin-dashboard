@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from 'react';
 import { ethers } from 'ethers';
 import { paymasterABI } from '../constants/paymasterABI';
@@ -22,7 +23,7 @@ export const Card = ({ index, chain }: any) => {
 
   useEffect(() => {
     getBalance(chain.rpc, setBalance);
-  }, []);
+  }, [chain.rpc]);
 
   return (
     <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4">
