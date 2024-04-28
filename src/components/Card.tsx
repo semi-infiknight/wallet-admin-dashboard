@@ -30,8 +30,8 @@ export const Card = ({ index, chain }: any) => {
   }, [chain.rpc]);
 
   return (
-    <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4">
-      <div className=" bg-[#1e2025] rounded-lg p-3 ">
+    <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4 ">
+      <div className=" bg-[#1e2025] rounded-lg p-3 shadow-lg">
         <div key={index} className="w-fit flex items-center mx-auto mt-2">
           <img
             src={chain.chainUri}
