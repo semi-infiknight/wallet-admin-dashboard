@@ -3,14 +3,15 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { paymasterABI } from "../constants/paymasterABI";
 import DepositModal from "./DepositModal";
+import { switchChain } from "@wagmi/core";
+import { useWeb3ModalState } from "@web3modal/wagmi/react";
+import { config } from "../main";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
 
 const getBalance = async (rpc: string, setBalance: any) => {
   const provider = new ethers.providers.JsonRpcProvider(rpc);
-
-  
 
   const paymasterContract = new ethers.Contract(
     biconomyPaymasterAddress,
@@ -29,6 +30,21 @@ export const Card = ({ index, chain }: any) => {
   const [balance, setBalance] = useState<any>(0);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
 
+  const { selectedNetworkId } = useWeb3ModalState();
+
+  const switchWalletChainID = async () => {
+    if (chain.chainId !== Number(selectedNetworkId)) {
+      const result = await switchChain(config, {
+        chainId: chain.chainId,
+      });
+      console.log(result);
+    }
+  };
+
+  const openDepositModal = async () => {
+    await switchWalletChainID();
+    setIsDepositModalOpen(true);
+  };
   const closeDepositModal = () => {
     setIsDepositModalOpen(false);
   };
@@ -57,7 +73,7 @@ export const Card = ({ index, chain }: any) => {
           </p>
           <div className="flex gap-2 mt-2">
             <button
-              onClick={() => setIsDepositModalOpen(true)}
+              onClick={async () => openDepositModal()}
               className="w-full bg-white text-black rounded py-1 font-semibold"
             >
               Deposit

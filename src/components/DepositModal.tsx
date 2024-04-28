@@ -10,6 +10,7 @@ import {
 } from "../constants/paymasterABI";
 
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
+import { parseEther } from "viem";
 
 type DepositModalProps = {
   isOpen: boolean;
@@ -29,7 +30,7 @@ const DepositModal = ({
   const [enteredAmount, setEnteredAmount] = useState<number>(0);
   const { selectedNetworkId } = useWeb3ModalState();
 
-  const { writeContract } = useWriteContract();
+  const { writeContractAsync, error } = useWriteContract();
 
   const getAddressBalance = async () => {
     const balance = await getBalance(config, {
@@ -37,12 +38,12 @@ const DepositModal = ({
       chainId: chainDetails.chainId,
     });
 
-    setAddressBalance(balance.formatted);
+    setAddressBalance(Number(balance.formatted));
   };
 
   getAddressBalance();
 
-  const handleDeposit = () => {
+  const handleDeposit = async () => {
     console.log("Depositing");
 
     if (
@@ -53,17 +54,22 @@ const DepositModal = ({
       selectedNetworkId &&
       chainDetails.chainId === Number(selectedNetworkId)
     ) {
-      writeContract({
+      await writeContractAsync({
         ...biconomyPaymasterAddressAndABI,
         functionName: "depositFor",
-        args: [enteredAmount, paymasterId],
+        args: [paymasterId],
+        value: parseEther(String(enteredAmount)),
+        chainId: chainDetails.chainId,
       });
+
+      onClose();
     } else {
       console.log(addressBalance, enteredAmount);
       window.alert("Please enter a valid amount");
     }
   };
 
+  console.log(error);
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const amount = e.target.value;
     console.log(amount);
@@ -88,6 +94,7 @@ const DepositModal = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   return (
