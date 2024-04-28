@@ -6,6 +6,7 @@ import DepositModal from "./DepositModal";
 import { switchChain } from "@wagmi/core";
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
 import { config } from "../main";
+import WithdrawModal from "./WithdrawModal";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
@@ -29,6 +30,8 @@ const getBalance = async (rpc: string, setBalance: any) => {
 export const Card = ({ index, chain }: any) => {
   const [balance, setBalance] = useState<any>(0);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
+    useState<boolean>(false);
 
   const { selectedNetworkId } = useWeb3ModalState();
 
@@ -47,6 +50,15 @@ export const Card = ({ index, chain }: any) => {
   };
   const closeDepositModal = () => {
     setIsDepositModalOpen(false);
+  };
+
+  const openWithdrawModal = async () => {
+    await switchWalletChainID();
+    setIsWithdrawModalOpen(true);
+  };
+
+  const closeWithdrawModal = () => {
+    setIsWithdrawModalOpen(false);
   };
 
   useEffect(() => {
@@ -78,7 +90,10 @@ export const Card = ({ index, chain }: any) => {
             >
               Deposit
             </button>
-            <button className="w-full bg-white text-black rounded py-1 font-semibold">
+            <button
+              onClick={async () => openWithdrawModal()}
+              className="w-full bg-white text-black rounded py-1 font-semibold"
+            >
               Withdraw
             </button>
           </div>
@@ -89,6 +104,12 @@ export const Card = ({ index, chain }: any) => {
         chainDetails={chain}
         isOpen={isDepositModalOpen}
         onClose={() => closeDepositModal()}
+        payMasterBalance={balance}
+      />
+      <WithdrawModal
+        chainDetails={chain}
+        isOpen={isWithdrawModalOpen}
+        onClose={() => closeWithdrawModal()}
         payMasterBalance={balance}
       />
     </>
