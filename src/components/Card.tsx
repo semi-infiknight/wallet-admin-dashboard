@@ -26,19 +26,19 @@ export const Card = ({ index, chain }: any) => {
 
   return (
     <div className="p-2 w-full md:w-1/2 lg:w-1/3 xl:w-1/4">
-      <div className="border border-neutral-600 rounded p-3 ">
+      <div className=" bg-[#1e2025] rounded-lg p-3 ">
         <div key={index} className="w-fit flex items-center mx-auto mt-2">
           <img src={chain.chainUri} alt={chain.name} className="w-7 h-7 mr-2" />
           <span className="font-semibold text-xl">{chain.name}</span>
         </div>
         <p className="my-12 text-center font-semibold text-3xl flex flex-col">
-          {balance} <span className='text-2xl'>{chain.nativeAsset}</span>
+          {balance} <span className="text-2xl">{chain.nativeAsset}</span>
         </p>
         <div className="flex gap-2 mt-2">
           <button className="w-full bg-white text-black rounded py-1 font-semibold">
             Deposit
           </button>
-          <button className="w-full bg-white text-black rounded py-1font-semibold">
+          <button className="w-full bg-white text-black rounded py-1 font-semibold">
             Withdraw
           </button>
         </div>
