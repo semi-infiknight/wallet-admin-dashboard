@@ -102,52 +102,76 @@ const WithdrawModal = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black opacity-50"></div>
           <div
-            className="relative z-10 bg-[#1e2025] rounded-lg  shadow-lg"
+            className="relative z-10 bg-[#1e2025] rounded-lg  shadow-lg min-w-[30rem]"
             ref={modalRef}
           >
             <div className="  px-5 pt-4  ">
-              <div className="flex justify-center items-center ">
-                <img src={chainDetails.chainUri} alt="" className="h-10" />
+            <div className="flex gap-2 items-center ">
+                <img src={chainDetails.chainUri} alt="" className="h-8 rounded-full" />
                 <h2 className="text-2xl text-center  font-semibold">
                   {chainDetails.name}
                 </h2>
-                <span className="text-sm">{chainDetails.chainId}</span>
+                <span className="text-sm text-slate-300">{`( ${chainDetails.chainId} )`}</span>
               </div>
 
-              <div>
-                <p>
-                  Paymaster Balance <span>{payMasterBalance}</span>
-                </p>
-                <p>
-                  Account Balance
-                  <span>
-                    {addressBalance === undefined ? (
-                      <ClipLoader color="gray" loading={true} size={10} />
-                    ) : (
-                      <>{Number(addressBalance).toFixed(8)}</>
-                    )}
+              <div className="flex gap-2 mt-6">
+                <div className="relative p-2 pt-4 border rounded-md w-1/2">
+                  <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
+                    Paymaster Balance
                   </span>
-                </p>
+                  <p className="font-semibold text-center text-xl">
+                    {payMasterBalance}
+                  </p>
+                </div>
+
+                {/* COMMENTING THIS ACCOUNT BALANCE CAUSE IS NOT USED IN WITHDRAW */}
+
+                {/* <div className="relative p-2 pt-4 border rounded-md w-1/2">
+                  <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
+                    Account Balance
+                  </span>
+                  <p className="font-semibold text-center text-xl">
+                    {" "}
+                    <span>
+                      {addressBalance === undefined ? (
+                        <ClipLoader color="gray" loading={true} size={10} />
+                      ) : (
+                        <>{Number(addressBalance).toFixed(8)}</>
+                      )}
+                    </span>
+                  </p>
+                </div> */}
               </div>
 
-              <div>
+              <div className="mt-6 flex items-center gap-2 border rounded-md relative">
+                <span className="absolute font-semibold top-[-0.8em] py-[2px] px-2 left-4 bg-[#1e2025]">
+                  Amount
+                </span>
                 <input
                   onChange={handleInputChange}
                   type="number"
-                  className="bg-transparent text-white border rounded-md h-10 px-2 py-2"
+                  className="bg-transparent text-lg tracking-wider text-white pl-4 px-2 py-3 pt-4 flex-grow focus:outline-none"
                 />
+                <div className="flex items-center gap-2 text-2xl mr-2">
+                  {chainDetails.nativeAsset}
+                  <img
+                    src={chainDetails.chainUri}
+                    alt=""
+                    className="h-6 rounded-full"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex justify-evenly items-center gap-2 w-full px-2 py-2">
+            <div className="flex justify-evenly items-center gap-2 w-full p-2 px-5 mt-2 mb-4">
               <button
-                className="bg-[#0f1114] hover:bg-[#26272c] text-white font-semibold py-2 px-4 rounded w-full"
+                className="bg-[#0f1114] hover:bg-[#26272c] text-white font-semibold py-3 rounded w-full"
                 onClick={onClose}
               >
                 Cancel
               </button>
               <button
-                className="bg-[#0f1114] hover:bg-red-500 text-white font-semibold py-2 px-4 rounded w-full"
+                className="bg-[#0f1114] hover:bg-blue-500 text-white font-semibold py-3 rounded w-full"
                 onClick={handleWithdraw}
               >
                 Withdraw
