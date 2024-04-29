@@ -29,7 +29,7 @@ const getBalance = async (rpc: string, setBalance: any) => {
 
 export const Card = ({ index, chain }: any) => {
   const [balance, setBalance] = useState<any>(0);
-  const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
+  const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(true); // sandy
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
     useState<boolean>(false);
 

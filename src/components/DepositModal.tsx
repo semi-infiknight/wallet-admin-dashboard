@@ -103,10 +103,10 @@ const DepositModal = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black opacity-50"></div>
           <div
-            className="relative z-10 bg-[#1e2025] rounded-lg  shadow-lg"
+            className="relative z-10 bg-[#1e2025] rounded-lg  shadow-lg min-w-[30rem]"
             ref={modalRef}
           >
-            <div className="  px-5 pt-4  ">
+            <div className="px-5 pt-4">
               <div className="flex justify-center items-center ">
                 <img src={chainDetails.chainUri} alt="" className="h-10" />
                 <h2 className="text-2xl text-center  font-semibold">
@@ -130,6 +130,7 @@ const DepositModal = ({
                   </span>
                 </p>
               </div>
+              <hr className="my-2 opacity-20 w-[80%] mx-auto" />
 
               <div>
                 <input
