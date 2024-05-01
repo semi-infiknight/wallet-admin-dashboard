@@ -7,35 +7,24 @@ import { switchChain } from "@wagmi/core";
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
 import { config } from "../main";
 import WithdrawModal from "./WithdrawModal";
+import { useGasPrice } from "wagmi";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
-
-const getBalance = async (rpc: string, setBalance: any) => {
-  const provider = new ethers.providers.JsonRpcProvider(rpc);
-
-  const paymasterContract = new ethers.Contract(
-    biconomyPaymasterAddress,
-    paymasterABI,
-    provider
-  );
-
-  let balance = await paymasterContract.getBalance(paymasterId);
-
-  balance = ethers.utils.formatUnits(balance, 18);
-
-  setBalance(Number(balance).toFixed(6).toString());
-};
 
 export const Card = ({ index, chain, coinPrice }: any) => {
   const [balance, setBalance] = useState<any>(0);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
     useState<boolean>(false);
-
+  const [estNumOfGasLessTsx, setEstNumOfGasLessTsx] = useState<number>(0);
   const { selectedNetworkId } = useWeb3ModalState();
 
+  const { data: gasPrice } = useGasPrice({
+    chainId: chain.chainId,
+  });
 
+  console.log("+)__+_+_+_)+))_)_+)_++ Gas Price  ====", gasPrice);
 
   //edit here
   // Find the coin price from the coinPrice object
@@ -72,9 +61,39 @@ export const Card = ({ index, chain, coinPrice }: any) => {
     setIsWithdrawModalOpen(false);
   };
 
+  const estimateGasLessTransactions = () => {
+    if (gasPrice && balance) {
+      const gasPerTsx = 21000 * Number(gasPrice); // this is in wei
+      const numOfGaslessTsx = (balance * 10 ** 18) / gasPerTsx;
+      setEstNumOfGasLessTsx(parseInt(numOfGaslessTsx.toString()));
+      console.log("This is est of gasless tsx ", numOfGaslessTsx);
+    }
+  };
+
+  const getBalance = async (rpc: string) => {
+    console.log("This is get Balanc start ");
+
+    const provider = new ethers.providers.JsonRpcProvider(rpc);
+
+    const paymasterContract = new ethers.Contract(
+      biconomyPaymasterAddress,
+      paymasterABI,
+      provider
+    );
+
+    let balance = await paymasterContract.getBalance(paymasterId);
+
+    balance = ethers.utils.formatUnits(balance, 18);
+
+    setBalance(Number(balance).toFixed(6).toString());
+    console.log("This is get Balanc end ");
+  };
+
   useEffect(() => {
-    getBalance(chain.rpc, setBalance);
-  }, [chain.rpc]);
+    console.log("Chians ", chain);
+    getBalance(chain.rpc);
+    estimateGasLessTransactions();
+  }, [chain.rpc, chain.chainId, balance]);
 
   return (
     <>
@@ -97,6 +116,13 @@ export const Card = ({ index, chain, coinPrice }: any) => {
           <p>
             USD <span>{coinValueInUSD}</span>
           </p>
+          {/* // add this on top and use the gas symbol  */}
+          <p>
+            Gas Price <span>{Number(gasPrice)} wei</span>
+          </p>
+          <p>
+            Estimated Gasless transactions <span>~ {estNumOfGasLessTsx}</span>
+          </p>
           <div className="flex gap-2 mt-2">
             <button
               onClick={async () => openWithdrawModal()}
@@ -114,18 +140,22 @@ export const Card = ({ index, chain, coinPrice }: any) => {
         </div>
       </div>
 
-      <DepositModal
-        chainDetails={chain}
-        isOpen={isDepositModalOpen}
-        onClose={() => closeDepositModal()}
-        payMasterBalance={balance}
-      />
-      <WithdrawModal
-        chainDetails={chain}
-        isOpen={isWithdrawModalOpen}
-        onClose={() => closeWithdrawModal()}
-        payMasterBalance={balance}
-      />
+      {isDepositModalOpen && (
+        <DepositModal
+          chainDetails={chain}
+          isOpen={isDepositModalOpen}
+          onClose={() => closeDepositModal()}
+          payMasterBalance={balance}
+        />
+      )}
+      {isWithdrawModalOpen && (
+        <WithdrawModal
+          chainDetails={chain}
+          isOpen={isWithdrawModalOpen}
+          onClose={() => closeWithdrawModal()}
+          payMasterBalance={balance}
+        />
+      )}
     </>
   );
 };

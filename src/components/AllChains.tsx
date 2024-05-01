@@ -37,11 +37,11 @@ const AllChains = () => {
     ));
   };
 
-  const setCoinsData = (_apiData: any) => {
-    const ethData = _apiData.find((coin) => coin.id === "ethereum");
-    const maticData = _apiData.find((coin) => coin.id === "matic-network");
-    const bnbData = _apiData.find((coin) => coin.id === "binancecoin");
-    const avaxData = _apiData.find((coin) => coin.id === "avalanche-2");
+  const setCoinsData = (_apiData: CoinData[]) => {
+    const ethData = _apiData.find((coin: CoinData) => coin.id === "ethereum");
+    const maticData = _apiData.find((coin: CoinData) => coin.id === "matic-network");
+    const bnbData = _apiData.find((coin: CoinData) => coin.id === "binancecoin");
+    const avaxData = _apiData.find((coin: CoinData) => coin.id === "avalanche-2");
 
     if (ethData && maticData && bnbData && avaxData) {
       setUsdPriceOfCoins({
@@ -65,6 +65,7 @@ const AllChains = () => {
 
   useEffect(() => {
     getAPIData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   console.log("API Data $_$_$_$_$_ = ", apiData);
