@@ -27,13 +27,24 @@ const getBalance = async (rpc: string, setBalance: any) => {
   setBalance(Number(balance).toFixed(6).toString());
 };
 
-export const Card = ({ index, chain }: any) => {
+export const Card = ({ index, chain, coinPrice }: any) => {
   const [balance, setBalance] = useState<any>(0);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
     useState<boolean>(false);
 
   const { selectedNetworkId } = useWeb3ModalState();
+
+
+
+  //edit here
+  // Find the coin price from the coinPrice object
+  const coinPriceInUSD = coinPrice[chain.nativeAsset.toUpperCase()] || 0;
+
+  console.log("This is coin price ", coinPriceInUSD);
+
+  // Calculate the value in USD based on the coin price and the balance
+  const coinValueInUSD = (balance * coinPriceInUSD).toFixed(2);
 
   const switchWalletChainID = async () => {
     if (chain.chainId !== Number(selectedNetworkId)) {
@@ -83,18 +94,21 @@ export const Card = ({ index, chain }: any) => {
           <p className="my-12 text-center font-semibold text-3xl flex flex-col">
             {balance} <span className="text-2xl">{chain.nativeAsset}</span>
           </p>
+          <p>
+            USD <span>{coinValueInUSD}</span>
+          </p>
           <div className="flex gap-2 mt-2">
-            <button
-              onClick={async () => openDepositModal()}
-              className="w-full bg-white text-black rounded py-1 font-semibold"
-            >
-              Deposit
-            </button>
             <button
               onClick={async () => openWithdrawModal()}
               className="w-full bg-white text-black rounded py-1 font-semibold"
             >
               Withdraw
+            </button>
+            <button
+              onClick={async () => openDepositModal()}
+              className="w-full bg-white text-black rounded py-1 font-semibold"
+            >
+              Deposit
             </button>
           </div>
         </div>

@@ -3,13 +3,15 @@ import { ChainType } from "../utils/types";
 import { getBalance } from "@wagmi/core";
 import { config } from "../main";
 import { useAccount, useWriteContract } from "wagmi";
-import { ClipLoader } from "react-spinners";
+import stealingMEME from "../assets/robingMEME.jpg";
+// import { ClipLoader } from "react-spinners";
 import {
   biconomyPaymasterAddressAndABI,
   paymasterId,
 } from "../constants/paymasterABI";
 
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
+import toast from "react-hot-toast";
 
 type WithdrawModalProps = {
   isOpen: boolean;
@@ -41,6 +43,7 @@ const WithdrawModal = ({
   };
 
   getAddressBalance();
+  console.log(addressBalance);
 
   const handleWithdraw = async () => {
     console.log("Withdrawing");
@@ -61,10 +64,35 @@ const WithdrawModal = ({
 
       onClose();
     } else {
-      console.log(addressBalance, enteredAmount);
-      window.alert(
-        "Please enter a valid amount, Only Arjun can withdraw from the pool"
-      );
+      if (paymasterId !== address) {
+        toast.custom(
+          (t) => (
+            <div
+              className={`${
+                t.visible ? "animate-enter" : "animate-leave"
+              } max-w-md w-80 bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
+            >
+              <div className="flex-1 w-0 p-4">
+                <div className="flex flex-col justify-center items-center ">
+                  <div className="flex-shrink-0 pt-0.5">
+                    <img
+                      className="h-72 w-72 rounded-xl"
+                      src={stealingMEME}
+                      alt=""
+                    />
+                  </div>
+                  <p className="text-center">
+                    Mr Arjun can only access these secure funds.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          { duration: 3000 }
+        );
+      } else {
+        toast.error("Please enter a valid amount");
+      }
     }
   };
 
@@ -106,15 +134,19 @@ const WithdrawModal = ({
             ref={modalRef}
           >
             <div className="  px-5 pt-4  ">
-            <div className="flex gap-2 items-center ">
-                <img src={chainDetails.chainUri} alt="" className="h-8 rounded-full" />
+              <div className="flex gap-2 items-center ">
+                <img
+                  src={chainDetails.chainUri}
+                  alt=""
+                  className="h-8 rounded-full"
+                />
                 <h2 className="text-2xl text-center  font-semibold">
                   {chainDetails.name}
                 </h2>
                 <span className="text-sm text-slate-300">{`( ${chainDetails.chainId} )`}</span>
               </div>
 
-              <div className="flex gap-2 mt-6">
+              <div className="flex justify-center items-center gap-2 mt-6">
                 <div className="relative p-2 pt-4 border rounded-md w-1/2">
                   <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
                     Paymaster Balance
@@ -171,7 +203,7 @@ const WithdrawModal = ({
                 Cancel
               </button>
               <button
-                className="bg-[#0f1114] hover:bg-blue-500 text-white font-semibold py-3 rounded w-full"
+                className=" hover:bg-red-500 bg-red-700 text-white font-semibold py-3 rounded w-full"
                 onClick={handleWithdraw}
               >
                 Withdraw
