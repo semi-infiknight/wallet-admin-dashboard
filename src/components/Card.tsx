@@ -114,13 +114,13 @@ export const Card = ({ index, chain, coinPrice }: any) => {
           <div className="flex justify-center items-center gap-2 my-3">
             <div className="relative p-2 pt-4 border rounded-md w-1/2">
               <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
-                Gas Price (wei)
+                Gas Price (Gwei)
               </span>
               <p className="font-semibold text-center ">
                 {isNaN(Number(gasPrice)) ? (
                   <ClipLoader color="gray" loading={true} size={18} />
                 ) : (
-                  <span>{Number(gasPrice)}</span>
+                  <span>{ethers.utils.formatUnits(gasPrice.toString(), 9)}</span>
                 )}
               </p>
             </div>
