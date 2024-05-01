@@ -25,13 +25,8 @@ export const Card = ({ index, chain, coinPrice }: any) => {
     chainId: chain.chainId,
   });
 
-  console.log("+)__+_+_+_)+))_)_+)_++ Gas Price  ====", gasPrice);
-
-  //edit here
   // Find the coin price from the coinPrice object
   const coinPriceInUSD = coinPrice[chain.nativeAsset.toUpperCase()] || 0;
-
-  console.log("This is coin price ", coinPriceInUSD);
 
   // Calculate the value in USD based on the coin price and the balance
   const coinValueInUSD = (balance * coinPriceInUSD).toFixed(2);
@@ -67,12 +62,10 @@ export const Card = ({ index, chain, coinPrice }: any) => {
       const gasPerTsx = 21000 * Number(gasPrice); // this is in wei
       const numOfGaslessTsx = (balance * 10 ** 18) / gasPerTsx;
       setEstNumOfGasLessTsx(parseInt(numOfGaslessTsx.toString()));
-      console.log("This is est of gasless tsx ", numOfGaslessTsx);
     }
   };
 
   const getBalance = async (rpc: string) => {
-    console.log("This is get Balanc start ");
 
     const provider = new ethers.providers.JsonRpcProvider(rpc);
 
@@ -87,11 +80,9 @@ export const Card = ({ index, chain, coinPrice }: any) => {
     balance = ethers.utils.formatUnits(balance, 18);
 
     setBalance(Number(balance).toFixed(6).toString());
-    console.log("This is get Balanc end ");
   };
 
   useEffect(() => {
-    console.log("Chians ", chain);
     getBalance(chain.rpc);
     estimateGasLessTransactions();
   }, [chain.rpc, chain.chainId, balance]);

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ChainType } from "../utils/types";
-import { getBalance } from "@wagmi/core";
-import { config } from "../main";
 import { useAccount, useWriteContract } from "wagmi";
+import { getBalance } from "@wagmi/core";
+import { ethers } from "ethers";
+
+import { ChainType } from "../utils/types";
+import { config } from "../main";
 import stealingMEME from "../assets/robingMEME.jpg";
 // import { ClipLoader } from "react-spinners";
 import {
@@ -27,8 +29,8 @@ const WithdrawModal = ({
   payMasterBalance,
 }: WithdrawModalProps) => {
   const { address } = useAccount();
-  const [addressBalance, setAddressBalance] = useState<number>();
-  const [enteredAmount, setEnteredAmount] = useState<number>(0);
+  const [addressBalance, setAddressBalance] = useState<string>();
+  const [enteredAmount, setEnteredAmount] = useState<string>('0');
   const { selectedNetworkId } = useWeb3ModalState();
 
   const { writeContractAsync, error } = useWriteContract();
@@ -39,18 +41,15 @@ const WithdrawModal = ({
       chainId: chainDetails.chainId,
     });
 
-    setAddressBalance(Number(balance.formatted));
+    setAddressBalance(balance.formatted);
   };
 
   getAddressBalance();
-  console.log(addressBalance);
 
   const handleWithdraw = async () => {
-    console.log("Withdrawing");
-
     if (
-      enteredAmount > 0 &&
-      enteredAmount < payMasterBalance &&
+      !!enteredAmount &&
+      Number(enteredAmount) < Number(payMasterBalance) &&
       selectedNetworkId &&
       chainDetails.chainId === Number(selectedNetworkId) &&
       paymasterId === address
@@ -58,7 +57,7 @@ const WithdrawModal = ({
       await writeContractAsync({
         ...biconomyPaymasterAddressAndABI,
         functionName: "withdrawTo",
-        args: [address, enteredAmount],
+        args: [address, ethers.utils.parseEther(enteredAmount.toString())],
         chainId: chainDetails.chainId,
       });
 
@@ -96,11 +95,9 @@ const WithdrawModal = ({
     }
   };
 
-  console.log(error);
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const amount = e.target.value;
-    console.log(amount);
-    setEnteredAmount(Number(amount));
+    setEnteredAmount(amount);
   };
 
   const modalRef = useRef<HTMLDivElement>(null);

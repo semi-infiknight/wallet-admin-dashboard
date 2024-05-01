@@ -47,7 +47,6 @@ const DepositModal = ({
   getAddressBalance();
 
   const handleDeposit = async () => {
-    console.log("Depositing");
 
     if (
       addressBalance &&
@@ -71,16 +70,13 @@ const DepositModal = ({
         { duration: 5000 }
       );
     } else {
-      console.log(addressBalance, enteredAmount);
       toast.error("Please enter a valid amount");
       setEnteredAmount(0);
     }
   };
 
-  console.log(error);
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const amount = e.target.value;
-    console.log(amount);
     setEnteredAmount(Number(amount));
   };
 

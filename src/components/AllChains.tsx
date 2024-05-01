@@ -68,8 +68,6 @@ const AllChains = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  console.log("API Data $_$_$_$_$_ = ", apiData);
-
   return (
     <div className="max-h-screen overflow-y-scroll w-full p-4">
       <div className="flex justify-between mb-4">
