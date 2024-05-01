@@ -1,0 +1,7 @@
+const accounts = [
+  "0x8dDfB8A5Da92E359791EB9f5Bf751B42833ff43C",
+  "0xd98283F591150291e92e46a997dda3090a982A44",
+  "0x2723A2756ecb99b3B50f239782876fB595728AC0",
+];
+
+export default accounts;
