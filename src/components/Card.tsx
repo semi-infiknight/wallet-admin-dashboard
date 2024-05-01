@@ -8,6 +8,7 @@ import { useWeb3ModalState } from "@web3modal/wagmi/react";
 import { config } from "../main";
 import WithdrawModal from "./WithdrawModal";
 import { useGasPrice } from "wagmi";
+import { ClipLoader } from "react-spinners";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
@@ -110,29 +111,53 @@ export const Card = ({ index, chain, coinPrice }: any) => {
             />
             <span className="font-semibold text-xl">{chain.name}</span>
           </div>
-          <p className="my-12 text-center font-semibold text-3xl flex flex-col">
+          <p className="my-10 text-center font-semibold text-3xl flex flex-col">
             {balance} <span className="text-2xl">{chain.nativeAsset}</span>
+            <p className="text-sm opacity-60">
+              (USD <span>{coinValueInUSD}</span>)
+            </p>
           </p>
-          <p>
-            USD <span>{coinValueInUSD}</span>
-          </p>
+
           {/* // add this on top and use the gas symbol  */}
-          <p>
-            Gas Price <span>{Number(gasPrice)} wei</span>
-          </p>
-          <p>
-            Estimated Gasless transactions <span>~ {estNumOfGasLessTsx}</span>
-          </p>
+
+          <div className="flex justify-center items-center gap-2 my-3">
+            <div className="relative p-2 pt-4 border rounded-md w-1/2">
+              <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
+                Gas Price (wei)
+              </span>
+              <p className="font-semibold text-center ">
+                {isNaN(Number(gasPrice)) ? (
+                  <ClipLoader color="gray" loading={true} size={18} />
+                ) : (
+                  <span>{Number(gasPrice)}</span>
+                )}
+              </p>
+            </div>
+
+            <div className="relative p-2 pt-4 border rounded-md w-1/2">
+              <span className="absolute text-sm font-semibold bg-[#1e2025] whitespace-nowrap top-[-0.8em] py-[2px] px-2 right-[50%] translate-x-[50%]">
+                Est Gasless Tx
+              </span>
+              <p className="font-semibold text-center text-lg">
+                {estNumOfGasLessTsx === 0 ? (
+                  <ClipLoader color="gray" loading={true} size={18} />
+                ) : (
+                  <span>~ {estNumOfGasLessTsx}</span>
+                )}
+              </p>
+            </div>
+          </div>
+
           <div className="flex gap-2 mt-2">
             <button
               onClick={async () => openWithdrawModal()}
-              className="w-full bg-white text-black rounded py-1 font-semibold"
+              className="w-full hover:bg-gray-200 bg-white text-black rounded py-1 font-semibold"
             >
               Withdraw
             </button>
             <button
               onClick={async () => openDepositModal()}
-              className="w-full bg-white text-black rounded py-1 font-semibold"
+              className="w-full hover:bg-gray-200 bg-white text-black rounded py-1 font-semibold"
             >
               Deposit
             </button>
