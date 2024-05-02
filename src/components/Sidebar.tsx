@@ -1,12 +1,13 @@
 import { useDisconnect } from "wagmi";
-import logo from "../assets/walletx.png";
 import { useNavigate } from "react-router-dom";
+import logo from "../assets/walletx.png";
 
 const Sidebar = () => {
   const { disconnectAsync } = useDisconnect();
   const navigate = useNavigate();
 
-  const handleDisconnect = async () => {
+  const handleDisconnect = async (e: any) => {
+    e.preventDefault();
     await disconnectAsync();
     navigate("/");
   };
@@ -22,7 +23,7 @@ const Sidebar = () => {
         <div className="mt-4 text-xl font-semibold tracking-wide">Chains</div>
 
         <button
-          onClick={async () => await handleDisconnect()}
+          onClick={handleDisconnect}
           className="absolute w-[80%] bottom-4 left-1/2 translate-x-[-50%] px-2 py-2 rounded-xl  shadow-md hover:shadow-red-600 text-lg tracking-wider bg-red-500 hover:scale-105"
         >
           Logout

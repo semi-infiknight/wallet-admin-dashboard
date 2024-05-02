@@ -1,13 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import AppRoutes from "./routes/index.tsx";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 
 import { createWeb3Modal } from "@web3modal/wagmi/react";
 import { defaultWagmiConfig } from "@web3modal/wagmi/react/config";
 
-import { WagmiProvider } from "wagmi";
+import { Config, WagmiProvider } from "wagmi";
 import {
   mainnet,
   polygon,
@@ -26,6 +25,7 @@ import {
 } from "wagmi/chains";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
+import AppRoutes from "./routes/index.tsx";
 
 // 0. Setup queryClient
 const queryClient = new QueryClient();
@@ -57,7 +57,9 @@ const chains = [
   arbitrumSepolia,
   baseSepolia,
 ] as const;
-export const config = defaultWagmiConfig({
+
+// eslint-disable-next-line import/prefer-default-export
+export const config: Config = defaultWagmiConfig({
   chains,
   projectId,
   metadata,
@@ -80,5 +82,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
       </QueryClientProvider>
     </WagmiProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

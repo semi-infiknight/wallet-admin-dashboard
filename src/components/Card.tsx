@@ -1,19 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
-import { paymasterABI } from "../constants/paymasterABI";
-import DepositModal from "./DepositModal";
 import { switchChain } from "@wagmi/core";
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
-import { config } from "../main";
-import WithdrawModal from "./WithdrawModal";
 import { useGasPrice } from "wagmi";
 import { ClipLoader } from "react-spinners";
+import { paymasterABI } from "../constants/paymasterABI";
+import DepositModal from "./DepositModal";
+import { config } from "../main";
+import WithdrawModal from "./WithdrawModal";
 
 const paymasterId = "0x2723A2756ecb99b3B50f239782876fB595728AC0";
 const biconomyPaymasterAddress = "0x00000f79B7FaF42EEBAdbA19aCc07cD08Af44789";
 
-export const Card = ({ index, chain, coinPrice }: any) => {
+const Card = ({ index, chain, coinPrice }: any) => {
   const [balance, setBalance] = useState<any>(0);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState<boolean>(false);
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
@@ -33,10 +32,11 @@ export const Card = ({ index, chain, coinPrice }: any) => {
 
   const switchWalletChainID = async () => {
     if (chain.chainId !== Number(selectedNetworkId)) {
-      const result = await switchChain(config, {
+      await switchChain(config as any, {
         chainId: chain.chainId,
       });
-      console.log(result);
+
+      // console.log(result);
     }
   };
 
@@ -61,25 +61,25 @@ export const Card = ({ index, chain, coinPrice }: any) => {
     if (gasPrice && balance) {
       const gasPerTsx = 21000 * Number(gasPrice); // this is in wei
       const numOfGaslessTsx = (balance * 10 ** 18) / gasPerTsx;
-      setEstNumOfGasLessTsx(parseInt(numOfGaslessTsx.toString()));
+
+      setEstNumOfGasLessTsx(parseInt(numOfGaslessTsx.toString(), 10));
     }
   };
 
   const getBalance = async (rpc: string) => {
-
     const provider = new ethers.providers.JsonRpcProvider(rpc);
 
     const paymasterContract = new ethers.Contract(
       biconomyPaymasterAddress,
       paymasterABI,
-      provider
+      provider,
     );
 
-    let balance = await paymasterContract.getBalance(paymasterId);
+    let _balance = await paymasterContract.getBalance(paymasterId);
 
-    balance = ethers.utils.formatUnits(balance, 18);
+    _balance = ethers.utils.formatUnits(_balance, 18);
 
-    setBalance(Number(balance).toFixed(6).toString());
+    setBalance(Number(_balance).toFixed(6).toString());
   };
 
   useEffect(() => {
@@ -117,10 +117,15 @@ export const Card = ({ index, chain, coinPrice }: any) => {
                 Gas Price (Gwei)
               </span>
               <p className="font-semibold text-center ">
-                {isNaN(Number(gasPrice)) ? (
+                {Number.isNaN(Number(gasPrice)) ? (
                   <ClipLoader color="gray" loading={true} size={18} />
                 ) : (
-                  <span>{ethers.utils.formatUnits(gasPrice.toString(), 9)}</span>
+                  <span>
+                    {ethers.utils.formatUnits(
+                      gasPrice ? gasPrice.toString() : "",
+                      9,
+                    )}
+                  </span>
                 )}
               </p>
             </div>
@@ -175,3 +180,5 @@ export const Card = ({ index, chain, coinPrice }: any) => {
     </>
   );
 };
+
+export default Card;

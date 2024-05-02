@@ -6,7 +6,7 @@ import PrivateRoutes from "./PrivateRoutes";
 const AppRoutes = () => {
   const { address } = useAccount();
   const isAddressEligible = accounts.includes(
-    (address as `0x ${string}`) || ""
+    (address as `0x ${string}`) || "",
   );
 
   return (

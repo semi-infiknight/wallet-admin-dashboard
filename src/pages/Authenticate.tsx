@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAccount } from "wagmi";
-import accounts from "../constants/accountsAccessList";
 import { useEffect } from "react";
+import accounts from "../constants/accountsAccessList";
 
 const Authenticate = () => {
   function ConnectButton() {

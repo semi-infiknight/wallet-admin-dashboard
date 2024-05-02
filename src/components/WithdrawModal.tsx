@@ -3,6 +3,8 @@ import { useAccount, useWriteContract } from "wagmi";
 import { getBalance } from "@wagmi/core";
 import { ethers } from "ethers";
 
+import { useWeb3ModalState } from "@web3modal/wagmi/react";
+import toast from "react-hot-toast";
 import { ChainType } from "../utils/types";
 import { config } from "../main";
 import stealingMEME from "../assets/robingMEME.jpg";
@@ -11,9 +13,6 @@ import {
   biconomyPaymasterAddressAndABI,
   paymasterId,
 } from "../constants/paymasterABI";
-
-import { useWeb3ModalState } from "@web3modal/wagmi/react";
-import toast from "react-hot-toast";
 
 type WithdrawModalProps = {
   isOpen: boolean;
@@ -29,14 +28,14 @@ const WithdrawModal = ({
   payMasterBalance,
 }: WithdrawModalProps) => {
   const { address } = useAccount();
-  const [addressBalance, setAddressBalance] = useState<string>();
-  const [enteredAmount, setEnteredAmount] = useState<string>('0');
+  const [, setAddressBalance] = useState<string>();
+  const [enteredAmount, setEnteredAmount] = useState<string>("0");
   const { selectedNetworkId } = useWeb3ModalState();
 
-  const { writeContractAsync, error } = useWriteContract();
+  const { writeContractAsync } = useWriteContract();
 
   const getAddressBalance = async () => {
-    const balance = await getBalance(config, {
+    const balance = await getBalance(config as any, {
       address: address as `0x${string}`,
       chainId: chainDetails.chainId,
     });
@@ -62,41 +61,40 @@ const WithdrawModal = ({
       });
 
       onClose();
-    } else {
-      if (paymasterId !== address) {
-        toast.custom(
-          (t) => (
-            <div
-              className={`${
-                t.visible ? "animate-enter" : "animate-leave"
-              } max-w-md w-80 bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
-            >
-              <div className="flex-1 w-0 p-4">
-                <div className="flex flex-col justify-center items-center ">
-                  <div className="flex-shrink-0 pt-0.5">
-                    <img
-                      className="h-72 w-72 rounded-xl"
-                      src={stealingMEME}
-                      alt=""
-                    />
-                  </div>
-                  <p className="text-center">
-                    Mr Arjun can only access these secure funds.
-                  </p>
+    } else if (paymasterId !== address) {
+      toast.custom(
+        (t) => (
+          <div
+            className={`${
+              t.visible ? "animate-enter" : "animate-leave"
+            } max-w-md w-80 bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
+          >
+            <div className="flex-1 w-0 p-4">
+              <div className="flex flex-col justify-center items-center ">
+                <div className="flex-shrink-0 pt-0.5">
+                  <img
+                    className="h-72 w-72 rounded-xl"
+                    src={stealingMEME}
+                    alt=""
+                  />
                 </div>
+                <p className="text-center">
+                  Mr Arjun can only access these secure funds.
+                </p>
               </div>
             </div>
-          ),
-          { duration: 3000 }
-        );
-      } else {
-        toast.error("Please enter a valid amount");
-      }
+          </div>
+        ),
+        { duration: 3000 },
+      );
+    } else {
+      toast.error("Please enter a valid amount");
     }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const amount = e.target.value;
+
     setEnteredAmount(amount);
   };
 
@@ -118,7 +116,6 @@ const WithdrawModal = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   return (

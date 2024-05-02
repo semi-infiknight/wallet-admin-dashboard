@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import chains from "../constants/chains";
-import { Card } from "./Card";
 import axios from "axios";
+import chains from "../constants/chains";
+import Card from "./Card";
 
 interface CoinData {
   id: string;
@@ -17,7 +17,7 @@ const AllChains = () => {
     BNB: 0,
     AVAX: 0,
   });
-  const [apiData, setAPIData] = useState<CoinData[]>([]);
+  const [, setAPIData] = useState<CoinData[]>([]);
   const [activeTab, setActiveTab] = useState("mainnet");
 
   function ConnectButton() {
@@ -27,6 +27,7 @@ const AllChains = () => {
   const renderChains = () => {
     const chainsToRender =
       activeTab === "mainnet" ? mainnetChains : testnetChains;
+
     return chainsToRender.map((chain, index) => (
       <Card
         key={index}
@@ -39,9 +40,15 @@ const AllChains = () => {
 
   const setCoinsData = (_apiData: CoinData[]) => {
     const ethData = _apiData.find((coin: CoinData) => coin.id === "ethereum");
-    const maticData = _apiData.find((coin: CoinData) => coin.id === "matic-network");
-    const bnbData = _apiData.find((coin: CoinData) => coin.id === "binancecoin");
-    const avaxData = _apiData.find((coin: CoinData) => coin.id === "avalanche-2");
+    const maticData = _apiData.find(
+      (coin: CoinData) => coin.id === "matic-network",
+    );
+    const bnbData = _apiData.find(
+      (coin: CoinData) => coin.id === "binancecoin",
+    );
+    const avaxData = _apiData.find(
+      (coin: CoinData) => coin.id === "avalanche-2",
+    );
 
     if (ethData && maticData && bnbData && avaxData) {
       setUsdPriceOfCoins({
@@ -56,7 +63,7 @@ const AllChains = () => {
   const getAPIData = async () => {
     const result = await axios.get(
       // this will only fetch the value of ethereum, avax and bnb as we only need these 3 to show in the cards.
-      "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=ethereum%2Cavalanche-2%2Cbinancecoin%2Cmatic-network"
+      "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=ethereum%2Cavalanche-2%2Cbinancecoin%2Cmatic-network",
     );
 
     setAPIData(result.data);
@@ -65,7 +72,6 @@ const AllChains = () => {
 
   useEffect(() => {
     getAPIData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

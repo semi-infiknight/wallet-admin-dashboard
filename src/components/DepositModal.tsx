@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { ChainType } from "../utils/types";
 import { getBalance } from "@wagmi/core";
-import { config } from "../main";
 import { useAccount, useWriteContract } from "wagmi";
 import { ClipLoader } from "react-spinners";
-import {
-  biconomyPaymasterAddressAndABI,
-  paymasterId,
-} from "../constants/paymasterABI";
 
 import { useWeb3ModalState } from "@web3modal/wagmi/react";
 import { parseEther } from "viem";
 import toast from "react-hot-toast";
+import {
+  biconomyPaymasterAddressAndABI,
+  paymasterId,
+} from "../constants/paymasterABI";
+import { config } from "../main";
+import { ChainType } from "../utils/types";
 
 type DepositModalProps = {
   isOpen: boolean;
@@ -31,12 +31,10 @@ const DepositModal = ({
   const [enteredAmount, setEnteredAmount] = useState<number>(0);
   const { selectedNetworkId } = useWeb3ModalState();
 
-  
-
-  const { writeContractAsync, error } = useWriteContract();
+  const { writeContractAsync } = useWriteContract();
 
   const getAddressBalance = async () => {
-    const balance = await getBalance(config, {
+    const balance = await getBalance(config as any, {
       address: address as `0x${string}`,
       chainId: chainDetails.chainId,
     });
@@ -47,7 +45,6 @@ const DepositModal = ({
   getAddressBalance();
 
   const handleDeposit = async () => {
-
     if (
       addressBalance &&
       addressBalance > 0 &&
@@ -67,7 +64,7 @@ const DepositModal = ({
       onClose();
       toast.success(
         `You have successfully added ${enteredAmount} ${chainDetails.nativeAsset} in the ${chainDetails.name}'s paymaster.`,
-        { duration: 5000 }
+        { duration: 5000 },
       );
     } else {
       toast.error("Please enter a valid amount");
@@ -77,6 +74,7 @@ const DepositModal = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const amount = e.target.value;
+
     setEnteredAmount(Number(amount));
   };
 
@@ -98,7 +96,6 @@ const DepositModal = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   return (
