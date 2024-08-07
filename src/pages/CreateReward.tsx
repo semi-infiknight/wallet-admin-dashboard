@@ -1,4 +1,8 @@
+import axios from "axios";
 import React, { useState } from "react";
+import { useSnackbar } from "notistack";
+import iIcon from "../assets/information.svg";
+import { log, isValidTokenAddress, isValidURL } from "../utils/helper";
 
 const CreateReward = () => {
   const initialFormState = {
@@ -10,22 +14,50 @@ const CreateReward = () => {
     burnEXP: "",
     tokenAddress: "",
     tokenAmount: "",
+    tokenDecimal: "",
     chain: "",
     identifier: "",
   };
 
   const [expiryDate, setExpiryDate] = useState("");
+  const [linkErrors, setLinkErrors] = useState<boolean[]>([]);
+  const [expiryError, setExpiryError] = useState<string | null>(null);
+  const [tokenAddressError, setTokenAddressError] = useState<string | null>(
+    null,
+  );
+  const [formData, setFormData] = useState(initialFormState);
+  const { enqueueSnackbar } = useSnackbar();
+
   const apiUrl = import.meta.env.VITE_API_URL;
 
-  const [formData, setFormData] = useState(initialFormState);
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value, type } = e.target;
 
-  const handleChange = (e: any) => {
-    const { name, value, type, checked } = e.target;
+    if (name === "tokenAddress") {
+      if (!isValidTokenAddress(value)) {
+        setTokenAddressError("Invalid token address.");
+        return;
+      }
 
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+      setTokenAddressError(null);
+    }
+
+    if (name === "identifier") {
+      const newValue = value.replace(/\s/g, "");
+
+      setFormData((prevData) => ({
+        ...prevData,
+        [name]: newValue,
+      }));
+    } else {
+      setFormData((prevData) => ({
+        ...prevData,
+        [name]:
+          type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+      }));
+    }
   };
 
   const handleLinkChange = (index: number, value: string) => {
@@ -34,6 +66,18 @@ const CreateReward = () => {
 
       newLinks[index] = value;
       return { ...prevData, links: newLinks };
+    });
+
+    setLinkErrors((prevErrors) => {
+      const newErrors = [...prevErrors];
+
+      if (value.trim() === "") {
+        newErrors[index] = false;
+      } else {
+        newErrors[index] = !isValidURL(value);
+      }
+
+      return newErrors;
     });
   };
 
@@ -63,10 +107,17 @@ const CreateReward = () => {
       if (value) {
         const [year, month, day] = value.split("-").map(Number);
         const dateTime = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
+        const currentTime = Date.now();
 
-        newData.expiry = dateTime.getTime() / 1000; // Convert to Unix timestamp (seconds)
+        if (dateTime.getTime() < currentTime) {
+          setExpiryError("Expiry date cannot be in the past.");
+          newData.expiry = 0;
+        } else {
+          setExpiryError(null);
+          newData.expiry = dateTime.getTime() / 1000;
+        }
       } else {
-        newData.expiry = 0; // Reset expiry if date is cleared
+        newData.expiry = 0;
       }
 
       return newData;
@@ -74,31 +125,45 @@ const CreateReward = () => {
   };
 
   const createNewReward = async () => {
-    const response = await fetch(`${apiUrl}/reward`, {
-      method: "POST",
-      headers: {
-        address: "0x2723a2756ecb99b3b50f239782876fb595728ac0",
-      },
-      body: JSON.stringify(formData),
-    });
+    const cleanedFormData = {
+      ...formData,
+      links: formData.links.filter((link) => link.trim() !== ""),
+    };
 
-    if (response.ok) {
-      // alert("Reward created successfully!");
-    } else {
-      // alert("Error creating reward");
+    try {
+      const response = await axios.post(`${apiUrl}/reward`, cleanedFormData, {
+        headers: {
+          address: "0xf1b00bc3d2a54ebda3b8b411b210cdfaac7c376e",
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (response.status === 200 || response.status === 201) {
+        enqueueSnackbar("Reward created successfully!", {
+          autoHideDuration: 3000,
+          variant: "success",
+        });
+      } else {
+        enqueueSnackbar("Error creating reward", {
+          autoHideDuration: 3000,
+          variant: "error",
+        });
+      }
+    } catch (error) {
+      log("Error creating reward", error, "error");
     }
   };
 
-  const handleSubmit = async (e: any) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // console.log(formData);
+
     await createNewReward();
-    // setFormData(initialFormState);
+    setFormData(initialFormState);
   };
 
   return (
-    <div className="w-full max-h-full flex justify-center overflow-y-scroll ">
-      <div className="bg-white h-fit w-full border max-w-[500px] rounded-xl my-[4%] p-4 ">
+    <div className="w-full max-h-full flex justify-center overflow-y-scroll">
+      <div className="bg-white h-fit w-full border max-w-[500px] rounded-xl my-[4%] p-4">
         <h2 className="text-2xl font-bold mb-4">Create Reward</h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
@@ -142,8 +207,13 @@ const CreateReward = () => {
                   type="text"
                   value={link}
                   onChange={(e) => handleLinkChange(index, e.target.value)}
-                  className="w-full p-2 border rounded"
+                  className={`w-full p-2 border rounded focus:outline-none ${
+                    linkErrors[index] ? "border-red-500" : "border-gray-300"
+                  }`}
                 />
+                {linkErrors[index] && (
+                  <p className="text-red-500 text-sm mt-1">Invalid URL</p>
+                )}
               </div>
               {formData.links.length > 1 && (
                 <button
@@ -175,6 +245,9 @@ const CreateReward = () => {
               className="w-full p-2 border rounded"
               required
             />
+            {expiryError && (
+              <p className="text-red-500 text-sm mt-1">{expiryError}</p>
+            )}
           </div>
           <div className="mb-4">
             <label className="block mb-2">Burn EXP:</label>
@@ -193,14 +266,19 @@ const CreateReward = () => {
               name="tokenAddress"
               value={formData.tokenAddress}
               onChange={handleChange}
-              className="w-full p-2 border rounded"
+              className={`w-full p-2 border rounded ${
+                tokenAddressError ? "border-red-500" : "border-gray-300"
+              }`}
               required
             />
+            {tokenAddressError && (
+              <p className="text-red-500 text-sm mt-1">{tokenAddressError}</p>
+            )}
           </div>
           <div className="mb-4">
             <label className="block mb-2">Token Amount:</label>
             <input
-              type="text"
+              type="number"
               name="tokenAmount"
               value={formData.tokenAmount}
               onChange={handleChange}
@@ -209,9 +287,20 @@ const CreateReward = () => {
             />
           </div>
           <div className="mb-4">
+            <label className="block mb-2">Token Decimal:</label>
+            <input
+              type="number"
+              name="tokenDecimal"
+              value={formData.tokenDecimal}
+              onChange={handleChange}
+              className="w-full p-2 border rounded"
+              required
+            />
+          </div>
+          <div className="mb-4">
             <label className="block mb-2">Chain:</label>
             <input
-              type="text"
+              type="number"
               name="chain"
               value={formData.chain}
               onChange={handleChange}
@@ -220,15 +309,24 @@ const CreateReward = () => {
             />
           </div>
           <div className="mb-4">
-            <label className="block mb-2">identifier:</label>
+            <label className="block mb-2">Identifier</label>
+
             <input
               type="text"
               name="identifier"
               value={formData.identifier}
               onChange={handleChange}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border rounded "
               required
             />
+            <div className="text-black text-sm mt-1 flex items-center">
+              <img
+                src={iIcon}
+                alt="info"
+                className="inline-block mr-1 h-4 w-4"
+              />
+              Identifier needs to be unique and cannot contain spaces.
+            </div>
           </div>
           <button
             type="submit"
