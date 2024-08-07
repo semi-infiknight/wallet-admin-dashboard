@@ -5,10 +5,8 @@ const CreateReward = () => {
     name: "",
     description: "",
     isActive: false,
-    links: [],
+    links: [""],
     expiry: 0,
-    expiryDate: "",
-    expiryTime: "",
     burnEXP: "",
     tokenAddress: "",
     tokenAmount: "",
@@ -16,6 +14,7 @@ const CreateReward = () => {
     identifier: "",
   };
 
+  const [expiryDate, setExpiryDate] = useState("");
   const apiUrl = import.meta.env.VITE_API_URL;
 
   const [formData, setFormData] = useState(initialFormState);
@@ -29,25 +28,45 @@ const CreateReward = () => {
     }));
   };
 
-  const handleLinksChange = (e: any) => {
-    const links = e.target.value.split(",").map((link: string) => link.trim());
+  const handleLinkChange = (index: number, value: string) => {
+    setFormData((prevData) => {
+      const newLinks = [...prevData.links];
 
-    setFormData((prevData) => ({ ...prevData, links }));
+      newLinks[index] = value;
+      return { ...prevData, links: newLinks };
+    });
+  };
+
+  const addLinkInput = () => {
+    setFormData((prevData) => ({
+      ...prevData,
+      links: [...prevData.links, ""],
+    }));
+  };
+
+  const removeLinkInput = (index: number) => {
+    setFormData((prevData) => {
+      const newLinks = prevData.links.filter((_, i) => i !== index);
+
+      return { ...prevData, links: newLinks };
+    });
   };
 
   const handleExpiryChange = (e: any) => {
-    const { name, value } = e.target;
+    const { value } = e.target;
+
+    setExpiryDate(value);
 
     setFormData((prevData) => {
-      const newData = { ...prevData, [name]: value };
+      const newData = { ...prevData };
 
-      // If both date and time are set, calculate the timestamp
-      if (newData.expiryDate && newData.expiryTime) {
-        const dateTime = new Date(
-          `${newData.expiryDate}T${newData.expiryTime}`,
-        );
+      if (value) {
+        const [year, month, day] = value.split("-").map(Number);
+        const dateTime = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
 
         newData.expiry = dateTime.getTime() / 1000; // Convert to Unix timestamp (seconds)
+      } else {
+        newData.expiry = 0; // Reset expiry if date is cleared
       }
 
       return newData;
@@ -66,7 +85,7 @@ const CreateReward = () => {
     if (response.ok) {
       // alert("Reward created successfully!");
     } else {
-      // alert("Error creating reward");,
+      // alert("Error creating reward");
     }
   };
 
@@ -115,33 +134,43 @@ const CreateReward = () => {
               Is Active
             </label>
           </div>
-          <div className="mb-4">
-            <label className="block mb-2">Links (comma-separated):</label>
-            <input
-              type="text"
-              name="links"
-              value={formData.links.join(", ")}
-              onChange={handleLinksChange}
-              className="w-full p-2 border rounded"
-            />
-          </div>
+          {formData.links.map((link, index) => (
+            <div className="mb-4 flex items-center" key={index}>
+              <div className="w-full">
+                <label className="block mb-2">Link {index + 1}:</label>
+                <input
+                  type="text"
+                  value={link}
+                  onChange={(e) => handleLinkChange(index, e.target.value)}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+              {formData.links.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => removeLinkInput(index)}
+                  className="ml-2 p-2 bg-red-500 text-white rounded"
+                >
+                  -
+                </button>
+              )}
+              {index === formData.links.length - 1 && (
+                <button
+                  type="button"
+                  onClick={addLinkInput}
+                  className="ml-2 p-2 bg-blue-500 text-white rounded"
+                >
+                  +
+                </button>
+              )}
+            </div>
+          ))}
           <div className="mb-4">
             <label className="block mb-2">Expiry Date:</label>
             <input
               type="date"
               name="expiryDate"
-              value={formData.expiryDate}
-              onChange={handleExpiryChange}
-              className="w-full p-2 border rounded"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block mb-2">Expiry Time:</label>
-            <input
-              type="time"
-              name="expiryTime"
-              value={formData.expiryTime}
+              value={expiryDate}
               onChange={handleExpiryChange}
               className="w-full p-2 border rounded"
               required
