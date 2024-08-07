@@ -2,6 +2,7 @@ import { useAccount } from "wagmi";
 import accounts from "../constants/accountsAccessList";
 import PublicRoutes from "./PublicRoutes";
 import PrivateRoutes from "./PrivateRoutes";
+import Sidebar from "../components/Sidebar";
 
 const AppRoutes = () => {
   const { address } = useAccount();
@@ -12,7 +13,12 @@ const AppRoutes = () => {
   return (
     <>
       <PublicRoutes />
-      {isAddressEligible && <PrivateRoutes />}
+      {isAddressEligible && (
+        <div className="flex h-screen overflow-hidden">
+          <Sidebar />
+          <PrivateRoutes />
+        </div>
+      )}
     </>
   );
 };
