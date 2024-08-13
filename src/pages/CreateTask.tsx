@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { useSnackbar } from "notistack";
 import { useAccount } from "wagmi";
-import iIcon from "../assets/information.svg";
+import { Info } from "react-feather";
 import { isValidURL, log } from "../utils/helper";
 
 const CreateTask = () => {
@@ -251,11 +251,7 @@ const CreateTask = () => {
               required
             />
             <div className="text-black text-sm mt-1 flex items-center">
-              <img
-                src={iIcon}
-                alt="info"
-                className="inline-block mr-1 h-4 w-4"
-              />
+              <Info className="inline-block mr-1 h-4 w-4" />
               Identifier needs to be unique and cannot contain spaces.
             </div>
           </div>

@@ -2,10 +2,9 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useAccount } from "wagmi";
 import { enqueueSnackbar } from "notistack";
+import { Edit2, Info } from "react-feather";
 import { isValidURL, isValidTokenAddress, log } from "../utils/helper";
 import ToggleSwitch from "./ToggleSwitch";
-import iIcon from "../assets/information.svg";
-import edit from "../assets/editIcon.svg";
 
 const RewardCard = ({ reward, refreshRewards }: any) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -167,10 +166,8 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
       onSubmit={handleSaveClick}
     >
       {!isEditing && (
-        <img
-          src={edit}
-          alt="edit"
-          className="w-6 h-6 absolute top-1 right-1 cursor-pointer z-10 opacity-0 group-hover:opacity-100 duration-300"
+        <Edit2
+          className="w-6 h-6 absolute top-1 right-1 cursor-pointer z-10 opacity-0 group-hover:opacity-100 duration-300 text-black"
           onClick={handleEditClick}
         />
       )}
@@ -324,11 +321,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
                 required
               />
               <div className="text-black text-sm mt-1 flex items-center">
-                <img
-                  src={iIcon}
-                  alt="info"
-                  className="inline-block mr-1 h-4 w-4"
-                />
+                <Info className="inline-block mr-1 h-4 w-4" />
                 Identifier needs to be unique and cannot contain spaces.
               </div>
             </div>
