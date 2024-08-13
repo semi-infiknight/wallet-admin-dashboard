@@ -35,8 +35,6 @@ const Card = ({ index, chain, coinPrice }: any) => {
       await switchChain(config as any, {
         chainId: chain.chainId,
       });
-
-      // console.log(result);
     }
   };
 
