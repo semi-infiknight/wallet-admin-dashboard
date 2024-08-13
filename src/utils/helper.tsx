@@ -17,9 +17,17 @@ export const log = (message: string, data: any = {}, type = "info") => {
 export const isValidTokenAddress = (address: string) =>
   /^(0x)?[0-9a-fA-F]{40}$/.test(address);
 
-export const isValidURL = (str: string) => {
-  const pattern =
-    /^(https?:\/\/)?((([a-z\d]([a-z\d-]*[a-z\d])*)\.?)+[a-z]{2,}|((\d{1,3}\.){3}\d{1,3}))(:\d+)?(\/[-a-z\d%_.~+]*)*(\?[;&a-z\d%_.~+=-]*)?(#[-a-z\d_]*)?$/i;
+export const isValidURL = (url: string) => {
+  const urlPattern = new RegExp(
+    // eslint-disable-next-line
+    "^(https?:\\/\\/)?" + // protocol
+      "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" + // domain name
+      "((\\d{1,3}\\.){3}\\d{1,3}))" + // OR ip (v4) address
+      "(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*" + // port and path
+      "(\\?[;&a-z\\d%_.~+=-]*)?" + // query string
+      "(\\#[-a-z\\d_]*)?$",
+    "i",
+  ); // fragment locator
 
-  return pattern.test(str);
+  return !!urlPattern.test(url);
 };

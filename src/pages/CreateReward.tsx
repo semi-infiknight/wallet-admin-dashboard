@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useState } from "react";
 import { useSnackbar } from "notistack";
+import { useAccount } from "wagmi";
 import iIcon from "../assets/information.svg";
 import { log, isValidTokenAddress, isValidURL } from "../utils/helper";
 
@@ -19,6 +20,7 @@ const CreateReward = () => {
     identifier: "",
   };
 
+  const { address } = useAccount();
   const [expiryDate, setExpiryDate] = useState("");
   const [linkErrors, setLinkErrors] = useState<boolean[]>([]);
   const [expiryError, setExpiryError] = useState<string | null>(null);
@@ -131,12 +133,16 @@ const CreateReward = () => {
     };
 
     try {
-      const response = await axios.post(`${apiUrl}/reward`, cleanedFormData, {
-        headers: {
-          address: "0xf1b00bc3d2a54ebda3b8b411b210cdfaac7c376e",
-          "Content-Type": "application/json",
+      const response = await axios.post(
+        `${apiUrl}/admin/reward`,
+        cleanedFormData,
+        {
+          headers: {
+            address,
+            "Content-Type": "application/json",
+          },
         },
-      });
+      );
 
       if (response.status === 200 || response.status === 201) {
         enqueueSnackbar("Reward created successfully!", {
@@ -159,6 +165,7 @@ const CreateReward = () => {
 
     await createNewReward();
     setFormData(initialFormState);
+    setExpiryDate("");
   };
 
   return (

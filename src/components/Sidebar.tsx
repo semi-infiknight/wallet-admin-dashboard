@@ -23,6 +23,7 @@ const Sidebar = () => {
         <div className="mt-12 flex flex-col gap-4 text-xl font-semibold tracking-wide">
           <Link to={"/"}>Chains</Link>
           <Link to={"/rewards"}>Rewards</Link>
+          <Link to={"/tasks"}>Tasks</Link>
         </div>
 
         <button
