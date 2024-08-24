@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import RewardCard from "../components/RewardCard";
 import { RewardType } from "../utils/types";
 import { log } from "../utils/helper";
+import InternalRewardCard from "../components/InternalRewardCard";
+import PartnershipRewardCard from "../components/PartnershipRewardCard";
 
 const Rewards = () => {
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -12,7 +13,7 @@ const Rewards = () => {
 
   const getRewards = async () => {
     try {
-      const response = await axios.get(`${apiUrl}/user/rewards`);
+      const response = await axios.get(`${apiUrl}/user/rewards?isActive=false`);
 
       setRewards(response.data.data.allRewards);
     } catch (error) {
@@ -62,15 +63,31 @@ const Rewards = () => {
       </div>
 
       <div className="mt-4">
-        {rewards.length > 0 ? (
+        {rewards && rewards.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {rewards.map((reward, index) => (
-              <RewardCard
-                key={index}
-                reward={reward}
-                refreshRewards={refreshRewards}
-              />
-            ))}
+            {rewards.map((reward, index) => {
+              if (reward.rewardCardType === "INTERNAL") {
+                return (
+                  <InternalRewardCard
+                    reward={reward}
+                    refreshRewards={refreshRewards}
+                    key={index}
+                  />
+                );
+              }
+
+              if (reward.rewardCardType === "PARTNERSHIP") {
+                return (
+                  <PartnershipRewardCard
+                    reward={reward}
+                    refreshRewards={refreshRewards}
+                    key={index}
+                  />
+                );
+              }
+
+              return <></>;
+            })}
           </div>
         ) : (
           <p className="text-gray-500">No rewards available</p>

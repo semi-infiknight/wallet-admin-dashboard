@@ -5,10 +5,20 @@ import { enqueueSnackbar } from "notistack";
 import { Edit2, Info } from "react-feather";
 import { isValidURL, isValidTokenAddress, log } from "../utils/helper";
 import ToggleSwitch from "./ToggleSwitch";
+import TokenReward from "./TokenReward";
+import MultiplierReward from "./MultiplierReward";
+import {
+  InternalRewardCardProps,
+  RewardType,
+  UserRewardType,
+} from "../utils/types";
 
-const RewardCard = ({ reward, refreshRewards }: any) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedReward, setEditedReward] = useState(reward);
+const InternalRewardCard = ({
+  reward,
+  refreshRewards,
+}: InternalRewardCardProps) => {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [editedReward, setEditedReward] = useState<RewardType>(reward);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [linkErrors, setLinkErrors] = useState<boolean[]>(
     reward.links.map(() => false),
@@ -18,6 +28,8 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   );
   const apiUrl = import.meta.env.VITE_API_URL;
   const { address } = useAccount();
+
+  log("remove this", tokenAddressError);
 
   const handleEditClick = () => {
     setIsEditing(true);
@@ -30,11 +42,10 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    setEditedReward((prevData: any) => ({
+    setEditedReward((prevData: RewardType) => ({
       ...prevData,
       [name]: value,
     }));
-
     if (name === "tokenAddress") {
       if (!isValidTokenAddress(value)) {
         setTokenAddressError("Invalid token address.");
@@ -46,7 +57,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   };
 
   const handleLinkChange = (index: number, value: string) => {
-    setEditedReward((prevData: any) => {
+    setEditedReward((prevData: RewardType) => {
       const newLinks = [...prevData.links];
 
       if (value.trim() === "") {
@@ -74,7 +85,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
 
-    setEditedReward((prevData: any) => {
+    setEditedReward((prevData: RewardType) => {
       const newData = { ...prevData };
 
       if (value) {
@@ -98,7 +109,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   };
 
   const addLink = () => {
-    setEditedReward((prevData: any) => ({
+    setEditedReward((prevData: RewardType) => ({
       ...prevData,
       links: [...prevData.links, ""],
     }));
@@ -106,7 +117,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   };
 
   const removeLink = (index: number) => {
-    setEditedReward((prevData: any) => {
+    setEditedReward((prevData: RewardType) => {
       const newLinks = [...prevData.links];
 
       newLinks.splice(index, 1);
@@ -120,11 +131,11 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
     });
   };
 
-  const updateReward = async () => {
+  const updateReward = async (cleanedFormData: RewardType) => {
     try {
       const response = await axios.patch(
         `${apiUrl}/admin/reward/${reward._id}`,
-        editedReward,
+        cleanedFormData,
         {
           headers: {
             address,
@@ -150,8 +161,24 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
     }
   };
 
-  const handleSaveClick = () => {
-    updateReward();
+  const handleSaveClick = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const cleanedFormData: Partial<RewardType> = { ...editedReward };
+
+    if (cleanedFormData._id) delete cleanedFormData._id;
+
+    if (cleanedFormData.createdAt) delete cleanedFormData.createdAt;
+
+    if (cleanedFormData.updatedAt) delete cleanedFormData.updatedAt;
+
+    if (cleanedFormData.__v) delete cleanedFormData.__v;
+
+    cleanedFormData.links = cleanedFormData?.links?.filter(
+      (link: string) => link.trim() !== "",
+    );
+
+    updateReward(cleanedFormData as RewardType);
     setIsEditing(false);
   };
 
@@ -162,17 +189,17 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
 
   return (
     <form
-      className="border border-gray-200 p-6 rounded-lg shadow-lg bg-white relative group"
+      className="border border-gray-200 p-4 rounded-lg shadow-lg bg-white relative group text-black"
       onSubmit={handleSaveClick}
     >
       {!isEditing && (
         <Edit2
-          className="w-6 h-6 absolute top-1 right-1 cursor-pointer z-10 opacity-0 group-hover:opacity-100 duration-300 text-black"
+          className="w-6 h-6 absolute top-1 right-1 cursor-pointer z-10 opacity-0 group-hover:opacity-100 duration-300"
           onClick={handleEditClick}
         />
       )}
 
-      <h3 className="text-2xl font-bold mb-3 text-gray-900">
+      <div className="text-2xl font-bold mb-2">
         {isEditing ? (
           <input
             type="text"
@@ -185,11 +212,11 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
         ) : (
           editedReward.name
         )}
-      </h3>
+      </div>
 
-      <div className="text-gray-700 flex flex-col gap-2">
-        <p>
-          <strong>Description:</strong>
+      <div className="flex flex-col gap-2">
+        <div>
+          <strong>Description: </strong>
           {isEditing ? (
             <input
               type="text"
@@ -202,9 +229,10 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
           ) : (
             editedReward.description
           )}
-        </p>
-        <p>
-          <strong>Burn EXP:</strong>
+        </div>
+
+        <div>
+          <strong>Burn EXP: </strong>
           {isEditing ? (
             <input
               type="number"
@@ -217,24 +245,10 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
           ) : (
             editedReward.burnEXP
           )}
-        </p>
-        <p>
-          <strong>Chain:</strong>
-          {isEditing ? (
-            <input
-              type="number"
-              name="chain"
-              value={editedReward.chain}
-              onChange={handleInputChange}
-              className="border border-gray-300 rounded p-2 w-full"
-              required
-            />
-          ) : (
-            editedReward.chain
-          )}
-        </p>
-        <p>
-          <strong>Expiry Date:</strong>
+        </div>
+
+        <div>
+          <strong>Expiry Date: </strong>
           {isEditing ? (
             <div className="w-full">
               <input
@@ -256,60 +270,10 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
           ) : (
             new Date(editedReward.expiry).toLocaleString()
           )}
-        </p>
-        <p>
-          <strong>Token Address:</strong>
-          {isEditing ? (
-            <input
-              type="text"
-              name="tokenAddress"
-              value={editedReward.tokenAddress}
-              onChange={handleInputChange}
-              className={`w-full p-2 border rounded ${
-                tokenAddressError ? "border-red-500" : "border-gray-300"
-              }`}
-              required
-            />
-          ) : (
-            editedReward.tokenAddress
-          )}
-        </p>
-        {tokenAddressError && (
-          <p className="text-red-500 text-sm mt-1">{tokenAddressError}</p>
-        )}
+        </div>
 
-        <p>
-          <strong>Token Amount:</strong>
-          {isEditing ? (
-            <input
-              type="number"
-              name="tokenAmount"
-              value={editedReward.tokenAmount}
-              onChange={handleInputChange}
-              className="border border-gray-300 rounded p-2 w-full"
-              required
-            />
-          ) : (
-            editedReward.tokenAmount
-          )}
-        </p>
-        <p>
-          <strong>Token Decimal:</strong>
-          {isEditing ? (
-            <input
-              type="number"
-              name="tokenDecimal"
-              value={editedReward.tokenDecimal}
-              onChange={handleInputChange}
-              className="border border-gray-300 rounded p-2 w-full"
-              required
-            />
-          ) : (
-            editedReward.tokenDecimal
-          )}
-        </p>
-        <p>
-          <strong>Identifier:</strong>
+        <div>
+          <strong>Identifier: </strong>
           {isEditing ? (
             <div className="w-full">
               <input
@@ -328,7 +292,7 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
           ) : (
             editedReward.identifier
           )}
-        </p>
+        </div>
 
         <div className="flex gap-2">
           <span className="font-bold">Active:</span>
@@ -347,10 +311,32 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
           )}
         </div>
 
+        <div className="flex flex-col gap-2">
+          {reward.rewards.map((userReward: UserRewardType, index: number) => (
+            <div key={index}>
+              {userReward.rewardType === "TOKENREWARD" && (
+                <TokenReward
+                  reward={userReward}
+                  isEditing={isEditing}
+                  handleInputChange={handleInputChange}
+                />
+              )}
+
+              {userReward.rewardType === "MULTIPLIEREWARD" && (
+                <MultiplierReward
+                  multiplierDetails={userReward}
+                  isEditing={isEditing}
+                  handleInputChange={handleInputChange}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+
         {(isEditing || (reward.links && reward.links.length > 0)) && (
           <div className="text-blue-500 ">
             <strong className="text-gray-700">Links:</strong>
-            {editedReward.links.map((link: any, index: number) => (
+            {editedReward.links.map((link: string, index: number) => (
               <div className="w-full mb-2 " key={index}>
                 <div className="w-full flex gap-2 items-center">
                   <label className="block">{index + 1}:</label>
@@ -393,7 +379,6 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
         {isEditing && (
           <div className="w-full flex flex-col gap-2">
             <button
-              // onClick={handleSaveClick}
               className="bg-blue-500 text-white p-2 rounded"
               type="submit"
             >
@@ -412,4 +397,4 @@ const RewardCard = ({ reward, refreshRewards }: any) => {
   );
 };
 
-export default RewardCard;
+export default InternalRewardCard;

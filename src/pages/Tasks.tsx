@@ -12,7 +12,7 @@ const Tasks = () => {
 
   const getTasks = async () => {
     try {
-      const response = await axios.get(`${apiUrl}/user/tasks`);
+      const response = await axios.get(`${apiUrl}/user/tasks?isActive=false`);
 
       setTasks(response.data.data.allTasks);
     } catch (error) {
@@ -30,9 +30,9 @@ const Tasks = () => {
 
   useEffect(() => {
     const currentTime = Date.now();
-    const filteredTasks: TaskType[] = tasks.filter(
-      (task) => task.isActive && task.expiry > currentTime,
-    );
+    const filteredTasks: TaskType[] =
+      tasks &&
+      tasks.filter((task) => task.isActive && task.expiry > currentTime);
 
     setActiveTasks(filteredTasks);
   }, [tasks]);
@@ -62,7 +62,7 @@ const Tasks = () => {
       </div>
 
       <div className="mt-4">
-        {tasks.length > 0 ? (
+        {tasks && tasks.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {tasks.map((task, index) => (
               <TaskCard key={index} task={task} refreshTasks={refreshTasks} />

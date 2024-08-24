@@ -1,10 +1,11 @@
 import { useDisconnect } from "wagmi";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/walletx.png";
 
 const Sidebar = () => {
   const { disconnectAsync } = useDisconnect();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleDisconnect = async (e: any) => {
     e.preventDefault();
@@ -21,17 +22,31 @@ const Sidebar = () => {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 text-xl font-semibold tracking-wide">
-          <Link to={"/"}>Chains</Link>
-          <Link to={"/rewards"}>Rewards</Link>
-          <Link to={"/tasks"}>Tasks</Link>
+          <Link
+            className={location.pathname === "/dashboard" ? "" : "opacity-50"}
+            to={"/"}
+          >
+            Chains
+          </Link>
+          <Link
+            className={location.pathname === "/rewards" ? "" : "opacity-50"}
+            to={"/rewards"}
+          >
+            Rewards
+          </Link>
+          <Link
+            className={location.pathname === "/tasks" ? "" : "opacity-50"}
+            to={"/tasks"}
+          >
+            Tasks
+          </Link>
         </div>
-
-        <button
+        <div
           onClick={handleDisconnect}
-          className="absolute w-[80%] bottom-4 left-1/2 translate-x-[-50%] px-2 py-2 rounded-xl  shadow-md duration-300 hover:shadow-red-600 text-lg tracking-wider bg-red-500 hover:scale-105"
+          className="absolute w-[80%] bottom-4 left-1/2 translate-x-[-50%] px-2 py-2 rounded-xl  shadow-md duration-300 hover:shadow-red-600 text-lg tracking-wider bg-red-500 hover:scale-105 text-center cur"
         >
           Logout
-        </button>
+        </div>
       </div>
     </div>
   );

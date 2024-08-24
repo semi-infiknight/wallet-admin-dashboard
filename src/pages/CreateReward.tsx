@@ -1,15 +1,20 @@
-import axios from "axios";
 import React, { useState } from "react";
+import axios from "axios";
 import { useSnackbar } from "notistack";
 import { useAccount } from "wagmi";
 import { Info } from "react-feather";
 import { log, isValidTokenAddress, isValidURL } from "../utils/helper";
+import ToggleSwitch from "../components/ToggleSwitch";
+import AddToken from "../components/AddToken";
+import AddMultiplier from "../components/AddMultiplier";
+import TokenReward from "../components/TokenReward";
+import MultiplierReward from "../components/MultiplierReward";
 
 const CreateReward = () => {
   const initialFormState = {
     name: "",
     description: "",
-    isActive: false,
+    isActive: true,
     links: [""],
     expiry: 0,
     burnEXP: "",
@@ -23,14 +28,19 @@ const CreateReward = () => {
   const { address } = useAccount();
   const [expiryDate, setExpiryDate] = useState("");
   const [linkErrors, setLinkErrors] = useState<boolean[]>([]);
+  const [showAddToken, setShowAddToken] = useState(false);
+  const [showMultiply, setShowMultiply] = useState(false);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [tokenAddressError, setTokenAddressError] = useState<string | null>(
     null,
   );
+  // const [tokenDetails, setTokenDetails] = useState<TokenDetails[] | null>(null);
   const [formData, setFormData] = useState(initialFormState);
   const { enqueueSnackbar } = useSnackbar();
-
+  const [createdRewards, setCreatedRewards] = useState<any[]>([]);
   const apiUrl = import.meta.env.VITE_API_URL;
+
+  log("remove this", tokenAddressError);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -60,6 +70,13 @@ const CreateReward = () => {
           type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
       }));
     }
+  };
+
+  const handleToggleSwitchChange = () => {
+    setFormData((prevData) => ({
+      ...prevData,
+      isActive: !prevData.isActive,
+    }));
   };
 
   const handleLinkChange = (index: number, value: string) => {
@@ -116,7 +133,7 @@ const CreateReward = () => {
           newData.expiry = 0;
         } else {
           setExpiryError(null);
-          newData.expiry = dateTime.getTime() / 1000;
+          newData.expiry = dateTime.getTime();
         }
       } else {
         newData.expiry = 0;
@@ -149,6 +166,8 @@ const CreateReward = () => {
           autoHideDuration: 3000,
           variant: "success",
         });
+        setFormData(initialFormState);
+        setExpiryDate("");
       } else {
         enqueueSnackbar("Error creating reward", {
           autoHideDuration: 3000,
@@ -160,12 +179,26 @@ const CreateReward = () => {
     }
   };
 
+  const handleNewRewards = (reward: any, type: string) => {
+    setCreatedRewards((prevRewards) => [...prevRewards, reward]);
+    if (type === "MULTIPLIEREWARD") {
+      setShowMultiply(false);
+    } else if (type === "TOKENREWARD") {
+      setShowAddToken(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     await createNewReward();
-    setFormData(initialFormState);
-    setExpiryDate("");
+  };
+
+  const handleInputChange = () => {
+    // const { name, value } = e.target;
+    // setFormData((prevData) => ({
+    //   ...prevData,
+    //   [name]: value,
+    // }));
   };
 
   return (
@@ -195,15 +228,13 @@ const CreateReward = () => {
             />
           </div>
           <div className="mb-4">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                name="isActive"
-                checked={formData.isActive}
-                onChange={handleChange}
-                className="mr-2"
-              />
+            <label className="flex items-center gap-2">
               Is Active
+              <ToggleSwitch
+                width={37}
+                value={formData.isActive}
+                onChange={handleToggleSwitchChange}
+              />
             </label>
           </div>
           {formData.links.map((link, index) => (
@@ -266,55 +297,7 @@ const CreateReward = () => {
               className="w-full p-2 border rounded"
             />
           </div>
-          <div className="mb-4">
-            <label className="block mb-2">Token Address:</label>
-            <input
-              type="text"
-              name="tokenAddress"
-              value={formData.tokenAddress}
-              onChange={handleChange}
-              className={`w-full p-2 border rounded ${
-                tokenAddressError ? "border-red-500" : "border-gray-300"
-              }`}
-              required
-            />
-            {tokenAddressError && (
-              <p className="text-red-500 text-sm mt-1">{tokenAddressError}</p>
-            )}
-          </div>
-          <div className="mb-4">
-            <label className="block mb-2">Token Amount:</label>
-            <input
-              type="number"
-              name="tokenAmount"
-              value={formData.tokenAmount}
-              onChange={handleChange}
-              className="w-full p-2 border rounded"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block mb-2">Token Decimal:</label>
-            <input
-              type="number"
-              name="tokenDecimal"
-              value={formData.tokenDecimal}
-              onChange={handleChange}
-              className="w-full p-2 border rounded"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block mb-2">Chain:</label>
-            <input
-              type="number"
-              name="chain"
-              value={formData.chain}
-              onChange={handleChange}
-              className="w-full p-2 border rounded"
-              required
-            />
-          </div>
+
           <div className="mb-4">
             <label className="block mb-2">Identifier</label>
 
@@ -331,9 +314,61 @@ const CreateReward = () => {
               Identifier needs to be unique and cannot contain spaces.
             </div>
           </div>
+
+          {createdRewards && createdRewards.length > 0 && (
+            <div className="w-full">
+              {createdRewards.map((reward: any, index: number) => (
+                <div key={index} className="">
+                  {reward.rewardType === "TOKENREWARD" && (
+                    <TokenReward
+                      reward={reward}
+                      isEditing={true}
+                      handleInputChange={handleInputChange}
+                    />
+                  )}
+                  {reward.rewardType === "MULTIPLIEREWARD" && (
+                    <MultiplierReward
+                      multiplierDetails={reward}
+                      isEditing={true}
+                      handleInputChange={handleInputChange}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className={`p-2 border mb-2 ${showAddToken && "bg-blue-200 "}`}>
+            <button
+              className={` text-white p-2 rounded w-full ${
+                showAddToken ? "bg-red-500 " : "bg-blue-500 "
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                setShowAddToken(!showAddToken);
+              }}
+            >
+              {showAddToken ? "Cancel" : "Add Token"}
+            </button>
+            {showAddToken && <AddToken saveReward={handleNewRewards} />}
+          </div>
+
+          <div className={`p-2 border mb-2 ${showMultiply && "bg-blue-200 "}`}>
+            <button
+              className={` text-white p-2 rounded w-full ${
+                showMultiply ? "bg-red-500 " : "bg-blue-500 "
+              }`}
+              onClick={() => setShowMultiply(!showMultiply)}
+            >
+              {showMultiply ? "Cancel" : "Add Multiplier"}
+            </button>
+
+            {showMultiply && <AddMultiplier saveReward={handleNewRewards} />}
+          </div>
+
           <button
             type="submit"
-            className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+            className="w-full bg-green-500 text-white p-2 rounded hover:bg-green-600"
           >
             Create Reward
           </button>

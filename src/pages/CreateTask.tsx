@@ -4,19 +4,20 @@ import { useSnackbar } from "notistack";
 import { useAccount } from "wagmi";
 import { Info } from "react-feather";
 import { isValidURL, log } from "../utils/helper";
+import { TaskType } from "../utils/types";
 
 const CreateTask = () => {
   const initialFormState = {
     name: "",
     description: "",
-    EXP: "",
+    EXP: 0,
     expiry: 0,
     isActive: false,
     links: [""],
     identifier: "",
   };
 
-  const [formData, setFormData] = useState(initialFormState);
+  const [formData, setFormData] = useState<TaskType>(initialFormState);
   const [linkErrors, setLinkErrors] = useState<boolean[]>([]);
   const [expiryDate, setExpiryDate] = useState("");
   const [expiryError, setExpiryError] = useState<string | null>(null);
@@ -32,12 +33,12 @@ const CreateTask = () => {
     if (name === "identifier") {
       const newValue = value.replace(/\s/g, "");
 
-      setFormData((prevData) => ({
+      setFormData((prevData: TaskType) => ({
         ...prevData,
         [name]: newValue,
       }));
     } else {
-      setFormData((prevData) => ({
+      setFormData((prevData: TaskType) => ({
         ...prevData,
         [name]:
           type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
@@ -46,7 +47,7 @@ const CreateTask = () => {
   };
 
   const handleLinkChange = (index: number, value: string) => {
-    setFormData((prevData) => {
+    setFormData((prevData: TaskType) => {
       const newLinks = [...prevData.links];
 
       newLinks[index] = value;
@@ -67,14 +68,14 @@ const CreateTask = () => {
   };
 
   const addLinkInput = () => {
-    setFormData((prevData) => ({
+    setFormData((prevData: TaskType) => ({
       ...prevData,
       links: [...prevData.links, ""],
     }));
   };
 
   const removeLinkInput = (index: number) => {
-    setFormData((prevData) => {
+    setFormData((prevData: TaskType) => {
       const newLinks = prevData.links.filter((_, i) => i !== index);
 
       return { ...prevData, links: newLinks };
@@ -85,8 +86,7 @@ const CreateTask = () => {
     const { value } = e.target;
 
     setExpiryDate(value);
-
-    setFormData((prevData) => {
+    setFormData((prevData: TaskType) => {
       const newData = { ...prevData };
 
       if (value) {
@@ -99,7 +99,7 @@ const CreateTask = () => {
           newData.expiry = 0;
         } else {
           setExpiryError(null);
-          newData.expiry = dateTime.getTime() / 1000;
+          newData.expiry = dateTime.getTime();
         }
       } else {
         newData.expiry = 0;
@@ -109,14 +109,18 @@ const CreateTask = () => {
     });
   };
 
-  const createNewTask = async () => {
+  const createNewTask = async (cleanedFormData: TaskType) => {
     try {
-      const response = await axios.post(`${apiUrl}/admin/task`, formData, {
-        headers: {
-          address,
-          "Content-Type": "application/json",
+      const response = await axios.post(
+        `${apiUrl}/admin/task`,
+        cleanedFormData,
+        {
+          headers: {
+            address,
+            "Content-Type": "application/json",
+          },
         },
-      });
+      );
 
       if (response.status === 200 || response.status === 201) {
         enqueueSnackbar("Task created successfully!", {
@@ -137,7 +141,12 @@ const CreateTask = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    await createNewTask();
+    const cleanedFormData = {
+      ...formData,
+      links: formData.links.filter((link: string) => link.trim() !== ""),
+    };
+
+    await createNewTask(cleanedFormData);
     setFormData(initialFormState);
   };
 
@@ -204,7 +213,7 @@ const CreateTask = () => {
               Is Active
             </label>
           </div>
-          {formData.links.map((link, index) => (
+          {formData.links.map((link: string, index: number) => (
             <div className="mb-4 flex items-center" key={index}>
               <div className="w-full">
                 <label className="block mb-2">Link {index + 1}:</label>

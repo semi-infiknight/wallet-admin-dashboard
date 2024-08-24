@@ -5,7 +5,7 @@ import { enqueueSnackbar } from "notistack";
 import { Edit2, Info } from "react-feather";
 import ToggleSwitch from "./ToggleSwitch";
 import { isValidURL, log } from "../utils/helper";
-import { TaskCardProps } from "../utils/types";
+import { TaskCardProps, TaskType } from "../utils/types";
 
 const TaskCard: React.FC<TaskCardProps> = ({ task, refreshTasks }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -118,11 +118,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, refreshTasks }) => {
     });
   };
 
-  const updateTask = async () => {
+  const updateTask = async (cleanedFormData: TaskType) => {
     try {
       const response = await axios.patch(
         `${apiUrl}/admin/task/${task._id}`,
-        editedTask,
+        cleanedFormData,
         {
           headers: {
             address,
@@ -148,8 +148,22 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, refreshTasks }) => {
     }
   };
 
-  const handleSaveClick = () => {
-    updateTask();
+  const handleSaveClick = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedFormData: Partial<TaskType> = { ...editedTask };
+
+    if (cleanedFormData._id) delete cleanedFormData._id;
+
+    if (cleanedFormData.createdAt) delete cleanedFormData.createdAt;
+
+    if (cleanedFormData.updatedAt) delete cleanedFormData.updatedAt;
+
+    if (cleanedFormData.__v) delete cleanedFormData.__v;
+
+    cleanedFormData.links = cleanedFormData?.links?.filter(
+      (link: string) => link.trim() !== "",
+    );
+    updateTask(cleanedFormData as TaskType);
     setIsEditing(false);
   };
 
